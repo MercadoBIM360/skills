@@ -25,11 +25,22 @@ Ask: "What's the public interface, and which seams should we test?" Give each pr
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
+## Extend before you add
+
+Before writing any test, search for the tests that already cover each criterion (file and line). What's already tested isn't tested again. For each test you'd add, find the closest existing test and extend it where it already sets up the case: add the check there instead of a new test. A new test must name that closest test and why it can't be extended.
+
+Write the test list before the first red test:
+
+1. **Existing tests**: per criterion, the tests that already cover it, and the plan: no new test, extend, or new.
+2. **New tests**: criterion → the wrong behaviour it catches → seam → closest existing test and why it can't be extended.
+3. **Left out**: each with why.
+
 ## Anti-patterns
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
 - **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
 - **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
+- **Test bloat**: a new test whose setup duplicates an existing one, or a test for behaviour another test already pins. The tell: two tests with the same arrange step that differ only in one assertion.
 
 ## Rules of the loop
 
